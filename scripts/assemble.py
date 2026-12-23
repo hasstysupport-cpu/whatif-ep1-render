@@ -18,6 +18,13 @@ import subprocess
 import sys
 
 
+# One caption band for the whole episode. Top of the box at 1330, bottom no
+# lower than 1500, so the words sit under the subject and clear of the Shorts UI
+# at 1552. Fixed here on purpose: captions are a property of the show, not of a
+# run. The soft shadow and the heavy stroke come from captions_ass.py.
+CAPTION_BAND = (1330, 1500)
+
+
 def run(cmd, **kw):
     print("+", " ".join(cmd), flush=True)
     try:
@@ -101,7 +108,8 @@ def main():
     ass = ""
     if a.timings and os.path.exists(a.timings):
         ass = os.path.join(a.work, "captions.ass")
-        run([sys.executable, "scripts/captions_ass.py", "--timings", a.timings, "--out", ass])
+        run([sys.executable, "scripts/captions_ass.py", "--timings", a.timings, "--out", ass,
+             "--top", str(CAPTION_BAND[0]), "--bottom", str(CAPTION_BAND[1])])
     else:
         print("no timings file: skipping captions")
 
