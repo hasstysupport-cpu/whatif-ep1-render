@@ -58,6 +58,12 @@ w.node_tree.nodes["Background"].inputs[1].default_value = 0.0
 if a.only:
     keep = bpy.data.collections.get(a.only)
     keepset = set(keep.objects) if keep else set()
+    # Collection-level hiding is what Cycles honours here: per-object hide_render
+    # was ignored on objects that are also linked into another collection, and the
+    # whole set still rendered. Hide every other collection, then the objects.
+    for _c in bpy.data.collections:
+        if _c.name != a.only:
+            _c.hide_render = True
     for ob in bpy.data.objects:
         if ob.type in ('MESH', 'CURVE') and ob not in keepset:
             ob.hide_render = True
