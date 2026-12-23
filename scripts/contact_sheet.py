@@ -9,6 +9,15 @@ import os
 from PIL import Image, ImageDraw
 
 
+def shot_dir(base, name):
+    """Frames live in <base>/<name>, or <base>/shot-<name> when they arrived
+    from an artifact whose name carries the shot- prefix."""
+    for cand in (os.path.join(base, name), os.path.join(base, "shot-" + name)):
+        if os.path.isdir(cand):
+            return cand
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shots", default="scripts/shots.json")
@@ -20,8 +29,8 @@ def main():
     spec = json.load(open(a.shots))
     rows = []
     for s in spec["shots"]:
-        d = os.path.join(a.dir, s["name"])
-        if not os.path.isdir(d):
+        d = shot_dir(a.dir, s["name"])
+        if not d:
             continue
         files = sorted(f for f in os.listdir(d) if f.endswith(".png"))
         if files:

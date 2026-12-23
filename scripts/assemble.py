@@ -23,6 +23,13 @@ def run(cmd, **kw):
     subprocess.run(cmd, check=True, **kw)
 
 
+def shot_dir(base, name):
+    for cand in (os.path.join(base, name), os.path.join(base, "shot-" + name)):
+        if os.path.isdir(cand):
+            return cand
+    return None
+
+
 def probe(path):
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-count_frames", "-show_entries",
@@ -54,8 +61,8 @@ def main():
 
     present, missing = [], []
     for s in spec["shots"]:
-        d = os.path.join(a.dir, s["name"])
-        n = len([f for f in os.listdir(d) if f.endswith(".png")]) if os.path.isdir(d) else 0
+        d = shot_dir(a.dir, s["name"])
+        n = len([f for f in os.listdir(d) if f.endswith(".png")]) if d else 0
         (present if n else missing).append((s, n))
     print("shots present:", ", ".join(f"{s['name']}({n})" for s, n in present) or "none")
     if missing:
@@ -70,9 +77,10 @@ def main():
 
     segs = []
     for s, n in present:
+        src = shot_dir(a.dir, s["name"])
         seg = os.path.join(a.work, f"{s['name']}.mp4")
         run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(src_fps),
-             "-start_number", str(s["from"]), "-i", os.path.join(a.dir, s["name"], "f_%05d.png"),
+             "-start_number", str(s["from"]), "-i", os.path.join(src, "f_%05d.png"),
              "-vf", f"scale={a.width}:{a.height}:flags=lanczos,fps={a.fps}",
              "-c:v", "libx264", "-crf", "16", "-preset", "veryfast",
              "-pix_fmt", "yuv420p", seg])
