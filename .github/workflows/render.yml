@@ -1,0 +1,103 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test (one frame, timed) or full (all 1740 frames)"
+        default: "test"
+        type: choice
+        options: [test, full]
+      samples:
+        description: "Cycles samples"
+        default: "24"
+      shot:
+        description: "shot name for test mode (S1..S8)"
+        default: "S1"
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          echo 'matrix={"include":[
+            {"shot":"S1","from":1,"to":60},
+            {"shot":"S2","from":61,"to":180},
+            {"shot":"S3","from":181,"to":420},
+            {"shot":"S4","from":421,"to":720},
+            {"shot":"S5","from":721,"to":1020},
+            {"shot":"S6","from":1021,"to":1320},
+            {"shot":"S7","from":1321,"to":1560},
+            {"shot":"S8","from":1561,"to":1740}]}' >> "$GITHUB_OUTPUT"
+
+  test-frame:
+    if: inputs.mode == 'test'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Runner info
+        run: |
+          echo "cores: $(nproc)"
+          lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Core' || true
+          free -g | head -2
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libglu1-mesa libxkbcommon0
+          curl -sSL -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          tar -xJf /tmp/b.tar.xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.2.9-linux-x64" >> "$GITHUB_PATH"
+      - name: Render one frame and time it
+        run: |
+          set -e
+          FRAME=40
+          mkdir -p out/beauty
+          blender -b ep1_render.blend -P scripts/render_range.py -- \
+            --from 1 --to 1 --still-frame "$FRAME" --out out/beauty \
+            --samples ${{ inputs.samples }} | tee -a out_log.txt
+          blender -b ep1_render.blend -P scripts/outline_pass.py -- \
+            --still-frame "$FRAME" --out out/matte --only PIP
+          python3 -m pip install --quiet pillow
+          python3 scripts/compose.py --beauty out/beauty --mask out/matte --out out/final \
+            --thickness 4 --spec scripts/captions.json
+      - name: Report seconds per frame
+        run: |
+          grep -E "RENDERED" out_log.txt || true
+          ls -la out/final
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-frame
+          path: out/
+
+  full:
+    if: inputs.mode == 'full'
+    needs: setup
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libglu1-mesa libxkbcommon0
+          curl -sSL -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          tar -xJf /tmp/b.tar.xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.2.9-linux-x64" >> "$GITHUB_PATH"
+      - name: Beauty frames
+        run: |
+          blender -b ep1_render.blend -P scripts/render_range.py -- \
+            --from ${{ matrix.from }} --to ${{ matrix.to }} --out out/beauty \
+            --samples ${{ inputs.samples }}
+      - name: Outline matte
+        run: |
+          blender -b ep1_render.blend -P scripts/outline_pass.py -- \
+            --from ${{ matrix.from }} --to ${{ matrix.to }} --out out/matte --only PIP
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.shot }}
+          path: out/

@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "beats": [
+    {"from": 1, "to": 60, "hud": "03:14", "type": "WHAT IF THE INTERNET DIED FOR 24 HOURS", "type_size": 96, "type_y": 380, "type_delay": 1.0},
+    {"from": 61, "to": 180, "hud": "03:14", "type": "2.2 BILLION PEOPLE", "type_size": 104, "type_y": 380, "sub": "NOTHING CHANGES", "src": "SOURCE: ITU, FACTS AND FIGURES 2025"},
+    {"from": 181, "to": 420, "hud": "03:14", "hud2": "NETWORKS: 77,000", "type": "597 CABLES", "type_size": 118, "type_y": 380, "sub": "1,712 LANDINGS", "src": "SOURCE: TELEGEOGRAPHY SUBMARINE CABLE MAP 2025"},
+    {"from": 421, "to": 720, "hud": "HOUR 1", "type": "83,000 PAYMENTS A SECOND", "type_size": 104, "type_y": 380, "src": "SOURCE: VISA, OCT 2025 (STATED PEAK CAPACITY)"},
+    {"from": 721, "to": 1020, "hud": "HOUR 6", "type": "8.5 MILLION DEVICES", "type_size": 104, "type_y": 380, "sub": "IN ONE DAY · 2024", "src": "SOURCE: MICROSOFT, JUL 2024"},
+    {"from": 1021, "to": 1320, "hud": "HOUR 9", "type": "CASH ONLY", "type_size": 118, "type_y": 380, "sub": "NO CARDS · NO RECORDS", "src": "SCENARIO PROJECTION"},
+    {"from": 1321, "to": 1560, "hud": "03:14", "hud2": "DAY 1", "type": "24 HOURS GONE", "type_size": 112, "type_y": 380, "src": "SCENARIO PROJECTION"},
+    {"from": 1561, "to": 1740, "hud": "03:14", "type": "WHAT IF IT NEVER CAME BACK?", "type_size": 96, "type_y": 380, "type_delay": 0.6}
+  ]
+}
