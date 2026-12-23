@@ -20,7 +20,11 @@ import sys
 
 def run(cmd, **kw):
     print("+", " ".join(cmd), flush=True)
-    subprocess.run(cmd, check=True, **kw)
+    try:
+        subprocess.run(cmd, check=True, **kw)
+    except FileNotFoundError:
+        sys.exit(f"{cmd[0]}: not found. The merge job installs ffmpeg with apt; "
+                 f"if you are running this by hand, install it first.")
 
 
 def shot_dir(base, name):
