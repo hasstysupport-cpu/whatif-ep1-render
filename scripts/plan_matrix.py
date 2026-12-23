@@ -4,6 +4,9 @@
         --mode preview --only S1,S3 >> "$GITHUB_OUTPUT"
 
 Emits: matrix (json for strategy.matrix), blend_hash, total_frames, shot_count.
+A shot may name its own camera in shots.json ("camera": "CAM_S2"); without one
+the scene camera is used. Cameras can also be bound with timeline markers, in
+which case leave "camera" out and the marker wins.
 The blend hash is what makes "re-render only changed shots" work: every shot's
 frame cache is keyed on it, so an unchanged scene restores frames instead of
 rendering them again.
@@ -36,7 +39,10 @@ def main():
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
 
-    matrix = {"include": [{"shot": s["name"], "from": s["from"], "to": s["to"]} for s in shots]}
+    matrix = {"include": [
+        {"shot": s["name"], "from": s["from"], "to": s["to"],
+         "camera": s.get("camera", "")}
+        for s in shots]}
     print("matrix=" + json.dumps(matrix, separators=(",", ":")))
     print("blend_hash=" + h.hexdigest()[:12])
     print("shot_count=" + str(len(shots)))

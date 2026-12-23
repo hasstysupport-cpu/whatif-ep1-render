@@ -33,6 +33,7 @@ def parse():
     p.add_argument("--denoise", type=int, default=1)
     p.add_argument("--preview", type=int, default=0, help="render only N frames spread across the shot")
     p.add_argument("--still", type=int, default=0)
+    p.add_argument("--camera", default="", help="camera object to render through; default is the scene camera")
     p.add_argument("--prefix", default="f_")
     return p.parse_args(argv)
 
@@ -59,6 +60,12 @@ def main():
         sc.cycles.adaptive_threshold = 0.02
         sc.cycles.use_denoising = bool(a.denoise)
         sc.cycles.max_bounces = 4
+
+    if a.camera:
+        cam = bpy.data.objects.get(a.camera)
+        if cam is None:
+            raise SystemExit(f"camera not found: {a.camera}")
+        sc.camera = cam
 
     sc.render.resolution_x = a.w
     sc.render.resolution_y = a.h
