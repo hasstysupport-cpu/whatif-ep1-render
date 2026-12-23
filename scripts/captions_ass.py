@@ -39,7 +39,7 @@ def main():
     w, h = [int(v) for v in a.playres.lower().split("x")]
     y = (a.top + a.bottom) // 2
     spec = json.load(open(a.timings))
-    words = spec["words"]
+    words = spec["words"] if isinstance(spec, dict) else spec
     yellow = "&H0000FFFF"
     white = "&H00FFFFFF"
 

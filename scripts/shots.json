@@ -1,16 +1,77 @@
-{
-  "_note": "Shot list for ep1. Replace ranges when the v3 9-shot blend lands; the pipeline reads this file and nothing else.",
-  "fps": 15,
-  "width": 720,
-  "height": 1280,
-  "shots": [
-    {"name": "S1", "from": 1, "to": 60},
-    {"name": "S2", "from": 61, "to": 180},
-    {"name": "S3", "from": 181, "to": 420},
-    {"name": "S4", "from": 421, "to": 720},
-    {"name": "S5", "from": 721, "to": 1020},
-    {"name": "S6", "from": 1021, "to": 1320},
-    {"name": "S7", "from": 1321, "to": 1560},
-    {"name": "S8", "from": 1561, "to": 1740}
-  ]
-}
+[
+ {
+  "name": "S1a",
+  "from": 0,
+  "to": 27
+ },
+ {
+  "name": "S1b",
+  "from": 28,
+  "to": 61
+ },
+ {
+  "name": "S2",
+  "from": 62,
+  "to": 116
+ },
+ {
+  "name": "S3a",
+  "from": 117,
+  "to": 147
+ },
+ {
+  "name": "S3b",
+  "from": 148,
+  "to": 179
+ },
+ {
+  "name": "S4",
+  "from": 180,
+  "to": 237
+ },
+ {
+  "name": "S5a",
+  "from": 238,
+  "to": 272
+ },
+ {
+  "name": "S5b",
+  "from": 273,
+  "to": 305
+ },
+ {
+  "name": "S6a",
+  "from": 306,
+  "to": 344
+ },
+ {
+  "name": "S6b",
+  "from": 345,
+  "to": 377
+ },
+ {
+  "name": "S7a",
+  "from": 378,
+  "to": 414
+ },
+ {
+  "name": "S7b",
+  "from": 415,
+  "to": 447
+ },
+ {
+  "name": "S8a",
+  "from": 448,
+  "to": 485
+ },
+ {
+  "name": "S8b",
+  "from": 486,
+  "to": 521
+ },
+ {
+  "name": "S9",
+  "from": 522,
+  "to": 571
+ }
+]

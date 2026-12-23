@@ -27,6 +27,8 @@ def main():
     a = ap.parse_args()
 
     spec = json.load(open(a.shots))
+    if isinstance(spec, list):
+        spec = {"fps": 15, "width": 720, "height": 1280, "shots": spec}
     rows = []
     for s in spec["shots"]:
         d = shot_dir(a.dir, s["name"])

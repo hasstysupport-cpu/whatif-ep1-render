@@ -66,6 +66,8 @@ def main():
     a = ap.parse_args()
 
     spec = json.load(open(a.shots))
+    if isinstance(spec, list):
+        spec = {"fps": 15, "width": 720, "height": 1280, "shots": spec}
     src_fps = a.src_fps or spec.get("fps", 15)
     os.makedirs(a.work, exist_ok=True)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)

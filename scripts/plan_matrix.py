@@ -23,6 +23,8 @@ def main():
     args = ap.parse_args()
 
     spec = json.load(open(args.shots))
+    if isinstance(spec, list):  # a bare list of shots is accepted too
+        spec = {"fps": 15, "width": 720, "height": 1280, "shots": spec}
     wanted = [s.strip() for s in args.only.split(",") if s.strip()]
     shots = [s for s in spec["shots"] if not wanted or s["name"] in wanted]
     missing = [w for w in wanted if w not in {s["name"] for s in spec["shots"]}]

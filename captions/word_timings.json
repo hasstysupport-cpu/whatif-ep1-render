@@ -1,13 +1,458 @@
-{
-  "_note": "PLACEHOLDER schema sample. The real file comes from the Kokoro voiceover: one entry per word with start/end in seconds on the final timeline, and \"key\": true on the word that prints yellow.",
-  "words": [
-    {"w": "The", "start": 0.20, "end": 0.42},
-    {"w": "internet", "start": 0.42, "end": 0.95, "key": true},
-    {"w": "just", "start": 0.95, "end": 1.15},
-    {"w": "died.", "start": 1.15, "end": 1.55},
-    {"w": "Pip", "start": 1.75, "end": 2.05},
-    {"w": "has", "start": 2.05, "end": 2.20},
-    {"w": "24", "start": 2.20, "end": 2.55, "key": true},
-    {"w": "hours.", "start": 2.55, "end": 3.00}
-  ]
-}
+[
+ {
+  "w": "The",
+  "start": 0.0,
+  "end": 0.233,
+  "key": false
+ },
+ {
+  "w": "internet",
+  "start": 0.233,
+  "end": 0.932,
+  "key": false
+ },
+ {
+  "w": "just",
+  "start": 0.932,
+  "end": 1.305,
+  "key": false
+ },
+ {
+  "w": "died",
+  "start": 1.305,
+  "end": 1.598,
+  "key": false
+ },
+ {
+  "w": "Pip",
+  "start": 1.598,
+  "end": 1.891,
+  "key": false
+ },
+ {
+  "w": "has",
+  "start": 1.891,
+  "end": 2.204,
+  "key": false
+ },
+ {
+  "w": "twenty",
+  "start": 2.204,
+  "end": 2.75,
+  "key": true
+ },
+ {
+  "w": "four",
+  "start": 2.75,
+  "end": 3.063,
+  "key": true
+ },
+ {
+  "w": "hours",
+  "start": 3.063,
+  "end": 3.456,
+  "key": true
+ },
+ {
+  "w": "Minute",
+  "start": 4.16,
+  "end": 4.658,
+  "key": false
+ },
+ {
+  "w": "one",
+  "start": 4.658,
+  "end": 4.995,
+  "key": false
+ },
+ {
+  "w": "He",
+  "start": 4.995,
+  "end": 5.251,
+  "key": false
+ },
+ {
+  "w": "restarts",
+  "start": 5.251,
+  "end": 6.013,
+  "key": false
+ },
+ {
+  "w": "the",
+  "start": 6.013,
+  "end": 6.255,
+  "key": false
+ },
+ {
+  "w": "Wi-Fi",
+  "start": 6.255,
+  "end": 6.687,
+  "key": false
+ },
+ {
+  "w": "Twice",
+  "start": 6.687,
+  "end": 7.083,
+  "key": true
+ },
+ {
+  "w": "Hour",
+  "start": 7.78,
+  "end": 8.164,
+  "key": false
+ },
+ {
+  "w": "one",
+  "start": 8.164,
+  "end": 8.524,
+  "key": false
+ },
+ {
+  "w": "His",
+  "start": 8.524,
+  "end": 8.869,
+  "key": false
+ },
+ {
+  "w": "card",
+  "start": 8.869,
+  "end": 9.323,
+  "key": false
+ },
+ {
+  "w": "gets",
+  "start": 9.323,
+  "end": 9.762,
+  "key": false
+ },
+ {
+  "w": "declined",
+  "start": 9.762,
+  "end": 10.452,
+  "key": false
+ },
+ {
+  "w": "Cash",
+  "start": 10.452,
+  "end": 10.82,
+  "key": true
+ },
+ {
+  "w": "only",
+  "start": 10.82,
+  "end": 11.321,
+  "key": true
+ },
+ {
+  "w": "Hour",
+  "start": 12.02,
+  "end": 12.416,
+  "key": false
+ },
+ {
+  "w": "three",
+  "start": 12.416,
+  "end": 12.78,
+  "key": false
+ },
+ {
+  "w": "His",
+  "start": 12.78,
+  "end": 13.136,
+  "key": false
+ },
+ {
+  "w": "map",
+  "start": 13.136,
+  "end": 13.516,
+  "key": false
+ },
+ {
+  "w": "won't",
+  "start": 13.516,
+  "end": 13.985,
+  "key": false
+ },
+ {
+  "w": "load",
+  "start": 13.985,
+  "end": 14.374,
+  "key": false
+ },
+ {
+  "w": "He's",
+  "start": 14.374,
+  "end": 14.738,
+  "key": false
+ },
+ {
+  "w": "lost",
+  "start": 14.738,
+  "end": 15.199,
+  "key": true
+ },
+ {
+  "w": "Hour",
+  "start": 15.9,
+  "end": 16.344,
+  "key": false
+ },
+ {
+  "w": "six",
+  "start": 16.344,
+  "end": 16.834,
+  "key": false
+ },
+ {
+  "w": "Work",
+  "start": 16.834,
+  "end": 17.342,
+  "key": true
+ },
+ {
+  "w": "stops",
+  "start": 17.342,
+  "end": 17.959,
+  "key": true
+ },
+ {
+  "w": "No",
+  "start": 17.959,
+  "end": 18.304,
+  "key": false
+ },
+ {
+  "w": "email",
+  "start": 18.304,
+  "end": 18.884,
+  "key": false
+ },
+ {
+  "w": "No",
+  "start": 18.884,
+  "end": 19.229,
+  "key": false
+ },
+ {
+  "w": "files",
+  "start": 19.229,
+  "end": 19.719,
+  "key": false
+ },
+ {
+  "w": "Hour",
+  "start": 20.42,
+  "end": 20.773,
+  "key": false
+ },
+ {
+  "w": "twelve",
+  "start": 20.773,
+  "end": 21.249,
+  "key": false
+ },
+ {
+  "w": "Flights",
+  "start": 21.249,
+  "end": 21.711,
+  "key": false
+ },
+ {
+  "w": "are",
+  "start": 21.711,
+  "end": 21.985,
+  "key": false
+ },
+ {
+  "w": "delayed",
+  "start": 21.985,
+  "end": 22.504,
+  "key": false
+ },
+ {
+  "w": "The",
+  "start": 22.504,
+  "end": 22.742,
+  "key": false
+ },
+ {
+  "w": "shelves",
+  "start": 22.742,
+  "end": 23.218,
+  "key": false
+ },
+ {
+  "w": "start",
+  "start": 23.218,
+  "end": 23.709,
+  "key": false
+ },
+ {
+  "w": "to",
+  "start": 23.709,
+  "end": 23.954,
+  "key": false
+ },
+ {
+  "w": "empty",
+  "start": 23.954,
+  "end": 24.473,
+  "key": true
+ },
+ {
+  "w": "Hour",
+  "start": 25.17,
+  "end": 25.522,
+  "key": false
+ },
+ {
+  "w": "twenty",
+  "start": 25.522,
+  "end": 26.112,
+  "key": false
+ },
+ {
+  "w": "Nothing",
+  "start": 26.112,
+  "end": 26.622,
+  "key": false
+ },
+ {
+  "w": "to",
+  "start": 26.622,
+  "end": 26.859,
+  "key": false
+ },
+ {
+  "w": "scroll",
+  "start": 26.859,
+  "end": 27.348,
+  "key": false
+ },
+ {
+  "w": "so",
+  "start": 27.485,
+  "end": 27.758,
+  "key": false
+ },
+ {
+  "w": "people",
+  "start": 27.758,
+  "end": 28.225,
+  "key": false
+ },
+ {
+  "w": "finally",
+  "start": 28.225,
+  "end": 28.8,
+  "key": false
+ },
+ {
+  "w": "talk",
+  "start": 28.8,
+  "end": 29.138,
+  "key": true
+ },
+ {
+  "w": "Hour",
+  "start": 29.84,
+  "end": 30.218,
+  "key": false
+ },
+ {
+  "w": "twenty",
+  "start": 30.218,
+  "end": 30.851,
+  "key": false
+ },
+ {
+  "w": "four",
+  "start": 30.851,
+  "end": 31.214,
+  "key": false
+ },
+ {
+  "w": "It's",
+  "start": 31.214,
+  "end": 31.554,
+  "key": false
+ },
+ {
+  "w": "back",
+  "start": 31.554,
+  "end": 31.916,
+  "key": false
+ },
+ {
+  "w": "Four",
+  "start": 31.916,
+  "end": 32.279,
+  "key": true
+ },
+ {
+  "w": "thousand",
+  "start": 32.279,
+  "end": 32.858,
+  "key": true
+ },
+ {
+  "w": "notifications",
+  "start": 32.858,
+  "end": 34.085,
+  "key": false
+ },
+ {
+  "w": "But",
+  "start": 34.78,
+  "end": 35.025,
+  "key": false
+ },
+ {
+  "w": "what",
+  "start": 35.025,
+  "end": 35.271,
+  "key": false
+ },
+ {
+  "w": "if",
+  "start": 35.271,
+  "end": 35.452,
+  "key": false
+ },
+ {
+  "w": "next",
+  "start": 35.553,
+  "end": 35.905,
+  "key": false
+ },
+ {
+  "w": "time",
+  "start": 35.905,
+  "end": 36.14,
+  "key": false
+ },
+ {
+  "w": "it",
+  "start": 36.241,
+  "end": 36.423,
+  "key": false
+ },
+ {
+  "w": "never",
+  "start": 36.423,
+  "end": 36.796,
+  "key": true
+ },
+ {
+  "w": "comes",
+  "start": 36.796,
+  "end": 37.095,
+  "key": true
+ },
+ {
+  "w": "back",
+  "start": 37.095,
+  "end": 37.345,
+  "key": true
+ }
+]
