@@ -1,105 +1,217 @@
 name: render
+# Episode pipeline. Renders shots in parallel at 720x1280 @ 15 fps, then one
+# merge job upscales to 1080x1920 @ 30 fps, burns the word-by-word captions
+# from the timings file, muxes the voiceover and reports the timing table.
+# Manual only: nothing fires on push or on a schedule.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "test (one frame, timed) or full (all 1740 frames)"
-        default: "test"
+        description: "preview (3 frames a shot, 360x640) or full (all frames, 720x1280)"
         type: choice
-        options: [test, full]
-      samples:
-        description: "Cycles samples"
-        default: "24"
-      shot:
-        description: "shot name for test mode (S1..S8)"
-        default: "S1"
-      only:
-        description: "optional: render just this frame range in full mode, e.g. 558-648"
+        options: [preview, full]
+        default: preview
+      shots:
+        description: "comma list to render, empty = every shot (e.g. S1,S4)"
         default: ""
+      scene:
+        default: "ep1_render.blend"
+      engine:
+        type: choice
+        options: [CYCLES, EEVEE]
+        default: CYCLES
+      samples:
+        default: "8"
+      preview_frames:
+        description: "frames per shot in preview mode"
+        default: "3"
+      force:
+        description: "yes ignores the per-shot frame cache"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
+      audio:
+        default: "audio/audio_mix.wav"
+      timings:
+        default: "captions/word_timings.json"
+
+env:
+  BLENDER_VERSION: "4.2.9"
+  BLENDER_SERIES: "4.2"
+
+permissions:
+  contents: read
 
 jobs:
-  setup:
+  plan:
+    name: Plan
     runs-on: ubuntu-latest
     outputs:
-      matrix: ${{ steps.m.outputs.matrix }}
-    steps:
-      - id: m
-        run: |
-          if [ -n "$ONLY" ]; then
-            a="${ONLY%-*}"; b="${ONLY#*-}"
-            printf 'matrix={"include":[{"chunk":"%04d-%04d","from":%d,"to":%d}]}\n' "$a" "$b" "$a" "$b" >> "$GITHUB_OUTPUT"
-          else
-            echo 'matrix={"include":[{"chunk":"0001-0006","from":1,"to":6},{"chunk":"0007-0098","from":7,"to":98},{"chunk":"0099-0190","from":99,"to":190},{"chunk":"0191-0282","from":191,"to":282},{"chunk":"0283-0374","from":283,"to":374},{"chunk":"0375-0466","from":375,"to":466},{"chunk":"0467-0557","from":467,"to":557},{"chunk":"0558-0648","from":558,"to":648},{"chunk":"0649-0739","from":649,"to":739},{"chunk":"0740-0830","from":740,"to":830},{"chunk":"0831-0921","from":831,"to":921},{"chunk":"0922-1012","from":922,"to":1012},{"chunk":"1013-1103","from":1013,"to":1103},{"chunk":"1104-1194","from":1104,"to":1194},{"chunk":"1195-1285","from":1195,"to":1285},{"chunk":"1286-1376","from":1286,"to":1376},{"chunk":"1377-1467","from":1377,"to":1467},{"chunk":"1468-1558","from":1468,"to":1558},{"chunk":"1559-1649","from":1559,"to":1649},{"chunk":"1650-1740","from":1650,"to":1740}]}' >> "$GITHUB_OUTPUT"
-          fi
-        env:
-          ONLY: ${{ inputs.only }}
-
-  test-frame:
-    if: inputs.mode == 'test'
-    runs-on: ubuntu-latest
+      matrix: ${{ steps.plan.outputs.matrix }}
+      blend_hash: ${{ steps.plan.outputs.blend_hash }}
+      shot_count: ${{ steps.plan.outputs.shot_count }}
+      total_frames: ${{ steps.plan.outputs.total_frames }}
     steps:
       - uses: actions/checkout@v4
-      - name: Runner info
+      - id: plan
         run: |
-          echo "cores: $(nproc)"
-          lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Core' || true
-          free -g | head -2
-      - name: Install Blender
+          set -euo pipefail
+          python3 scripts/plan_matrix.py \
+            --shots scripts/shots.json \
+            --scene "${{ inputs.scene }}" \
+            --only "${{ inputs.shots }}" \
+            --mode "${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+      - name: Plan summary
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libglu1-mesa libxkbcommon0
-          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
-          tar -xJf /tmp/b.tar.xz -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/blender-4.2.9-linux-x64" >> "$GITHUB_PATH"
-      - name: Render one frame and time it
-        run: |
-          set -e
-          FRAME=40
-          mkdir -p out/beauty
-          blender -b ep1_render.blend -P scripts/render_range.py -- \
-            --from 1 --to 1 --still-frame "$FRAME" --out out/beauty \
-            --samples ${{ inputs.samples }} | tee -a out_log.txt
-          blender -b ep1_render.blend -P scripts/outline_pass.py -- \
-            --still-frame "$FRAME" --out out/matte --only PIP
-          python3 -m pip install --quiet pillow
-          python3 scripts/compose.py --beauty out/beauty --mask out/matte --out out/final \
-            --thickness 4 --spec scripts/captions.json
-      - name: Report seconds per frame
-        run: |
-          grep -E "RENDERED" out_log.txt || true
-          ls -la out/final
-      - uses: actions/upload-artifact@v4
-        with:
-          name: test-frame
-          path: out/
+          echo "${{ steps.plan.outputs.shot_count }} shots, ${{ steps.plan.outputs.total_frames }} frames, mode ${{ inputs.mode }}, engine ${{ inputs.engine }}, blend ${{ steps.plan.outputs.blend_hash }}" >> "$GITHUB_STEP_SUMMARY"
 
-  full:
-    if: inputs.mode == 'full'
-    needs: setup
+  render:
+    name: ${{ matrix.shot }} (${{ matrix.from }}-${{ matrix.to }})
+    needs: plan
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 20
-      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+      max-parallel: 10
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Restore Blender
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+
       - name: Install Blender
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
+            -o /tmp/b.tar.xz "https://download.blender.org/release/Blender${BLENDER_SERIES}/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          mkdir -p "$HOME/blender"
+          tar -xf /tmp/b.tar.xz -C "$HOME/blender" --strip-components=1
+
+      - name: Software OpenGL for EEVEE
+        if: inputs.engine == 'EEVEE'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libglu1-mesa libxkbcommon0
-          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
-          tar -xJf /tmp/b.tar.xz -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/blender-4.2.9-linux-x64" >> "$GITHUB_PATH"
-      - name: Beauty frames
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libgl1 libegl1 libglu1-mesa
+
+      - name: Restore this shot's frames
+        id: cache-frames
+        uses: actions/cache@v4
+        with:
+          path: shots/${{ matrix.shot }}
+          key: shot-${{ matrix.shot }}-${{ needs.plan.outputs.blend_hash }}-${{ inputs.mode }}-${{ inputs.engine }}-${{ inputs.samples }}-${{ inputs.preview_frames }}-force-${{ inputs.force }}
+
+      - name: Render ${{ matrix.shot }}
+        if: steps.cache-frames.outputs.cache-hit != 'true'
         run: |
-          blender -b ep1_render.blend -P scripts/render_range.py -- \
-            --from ${{ matrix.from }} --to ${{ matrix.to }} --out out/beauty \
-            --samples ${{ inputs.samples }}
-      - name: Outline matte
+          set -euo pipefail
+          mkdir -p "shots/${{ matrix.shot }}"
+          if [ "${{ inputs.mode }}" = "preview" ]; then
+            W=360; H=640; PREVIEW="--preview ${{ inputs.preview_frames }}"
+          else
+            W=720; H=1280; PREVIEW=""
+          fi
+          if [ "${{ inputs.engine }}" = "EEVEE" ]; then
+            LAUNCH="xvfb-run -a --server-args=-screen 0 1280x1024x24 env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe"
+          else
+            LAUNCH=""
+          fi
+          $LAUNCH "$HOME/blender/blender" -b "${{ inputs.scene }}" \
+            -P scripts/render_shot.py -- \
+            --from "${{ matrix.from }}" --to "${{ matrix.to }}" \
+            --out "shots/${{ matrix.shot }}" \
+            --w "$W" --h "$H" --fps 15 \
+            --engine "${{ inputs.engine }}" --samples "${{ inputs.samples }}" \
+            $PREVIEW
+
+      - name: Timing
+        if: always()
         run: |
-          blender -b ep1_render.blend -P scripts/outline_pass.py -- \
-            --from ${{ matrix.from }} --to ${{ matrix.to }} --out out/matte --only PIP
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          p = "shots/${{ matrix.shot }}/timing.json"
+          if os.path.exists(p):
+              d = json.load(open(p))
+              print(f"| ${{ matrix.shot }} | {d['engine']} | {d['samples']} | {d['frames']} | {d['seconds']} s | {d['seconds_per_frame']} s/frame | {d['frames_per_minute']} f/min |")
+          else:
+              print("| ${{ matrix.shot }} | restored from cache | | | | | |")
+          PY
+
       - uses: actions/upload-artifact@v4
         with:
-          name: frames-${{ matrix.chunk }}
+          name: shot-${{ matrix.shot }}
+          path: shots/${{ matrix.shot }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  merge:
+    name: Merge
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect shot frames
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shot-*
+          merge-multiple: false
+          path: shots
+
+      - name: Caption font
+        run: |
+          mkdir -p "$HOME/.fonts"
+          cp fonts/ArchivoBlack-Regular.ttf "$HOME/.fonts/"
+          fc-cache -f > /dev/null
+          fc-list | grep -i archivo || true
+
+      - name: Contact sheet (preview)
+        if: inputs.mode == 'preview'
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 scripts/contact_sheet.py --shots scripts/shots.json --dir shots --out out/preview.png
+          echo "preview sheet written" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build the mp4 (full)
+        if: inputs.mode == 'full'
+        run: |
+          set -euo pipefail
+          python3 scripts/assemble.py \
+            --shots scripts/shots.json --dir shots --out out/ep1.mp4 \
+            --audio "${{ inputs.audio }}" --timings "${{ inputs.timings }}" \
+            --src-fps 15 --fps 30
+
+      - name: Timing table
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os, glob
+          rows = []
+          for p in sorted(glob.glob("shots/*/timing.json")):
+              d = json.load(open(p))
+              rows.append((os.path.basename(os.path.dirname(p)), d))
+          if not rows:
+              print("no timing.json found")
+          else:
+              print("| shot | engine | samples | frames | seconds | s/frame |")
+              print("| --- | --- | --- | --- | --- | --- |")
+              tot = 0.0
+              for name, d in rows:
+                  tot += d["seconds"]
+                  print(f"| {name} | {d['engine']} | {d['samples']} | {d['frames']} | {d['seconds']} | {d['seconds_per_frame']} |")
+              print(f"\nTotal render time across jobs: {round(tot,1)} s ({round(tot/60,1)} min) for {sum(d['frames'] for _, d in rows)} frames.")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.mode == 'preview' && 'preview-sheet' || 'ep1-mp4' }}
           path: out/
+          if-no-files-found: warn
+          retention-days: 7

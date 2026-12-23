@@ -1,0 +1,97 @@
+name: bench
+# One frame, three ways, on the same runner class. Decides the engine for the
+# whole pipeline: EEVEE under software OpenGL against Cycles at 8 and 16
+# samples with denoising. Manual only.
+on:
+  workflow_dispatch:
+    inputs:
+      scene:
+        default: "ep1_render.blend"
+      frame:
+        default: "40"
+
+env:
+  BLENDER_VERSION: "4.2.9"
+  BLENDER_SERIES: "4.2"
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [cycles8, cycles16, eevee]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner info
+        run: |
+          echo "cores: $(nproc)"
+          lscpu | grep -E 'Model name|^CPU\(s\)' || true
+
+      - name: System libs (Blender + software OpenGL)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libgl1 libegl1 libxi6 \
+            libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libglu1-mesa
+
+      - name: Restore Blender
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+
+      - name: Install Blender
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
+            -o /tmp/b.tar.xz "https://download.blender.org/release/Blender${BLENDER_SERIES}/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          mkdir -p "$HOME/blender"
+          tar -xf /tmp/b.tar.xz -C "$HOME/blender" --strip-components=1
+
+      - name: Render one frame
+        run: |
+          set -euo pipefail
+          V="${{ matrix.variant }}"
+          case "$V" in
+            cycles8)  ENGINE=CYCLES; SAMPLES=8 ;;
+            cycles16) ENGINE=CYCLES; SAMPLES=16 ;;
+            eevee)    ENGINE=EEVEE;  SAMPLES=16 ;;
+          esac
+          mkdir -p bench/$V
+          if [ "$ENGINE" = "EEVEE" ]; then
+            LAUNCH="xvfb-run -a --server-args=-screen 0 1280x1024x24 env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe"
+          else
+            LAUNCH=""
+          fi
+          $LAUNCH "$HOME/blender/blender" -b "${{ inputs.scene }}" \
+            -P scripts/render_shot.py -- \
+            --from "${{ inputs.frame }}" --to "${{ inputs.frame }}" \
+            --still "${{ inputs.frame }}" --out "bench/$V" \
+            --w 720 --h 1280 --fps 15 --engine "$ENGINE" --samples "$SAMPLES" \
+            2>&1 | tee "bench/$V/log.txt"
+
+      - name: Summary
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          v = "${{ matrix.variant }}"
+          p = f"bench/{v}/timing.json"
+          if os.path.exists(p):
+              d = json.load(open(p))
+              print(f"| {v} | {d['engine']} | {d['samples']} | {d['seconds']} s | {d['seconds_per_frame']} s/frame |")
+          else:
+              print(f"| {v} | failed - see log | | | |")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-${{ matrix.variant }}
+          path: bench/${{ matrix.variant }}
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,0 +1,13 @@
+{
+  "_note": "PLACEHOLDER schema sample. The real file comes from the Kokoro voiceover: one entry per word with start/end in seconds on the final timeline, and \"key\": true on the word that prints yellow.",
+  "words": [
+    {"w": "The", "start": 0.20, "end": 0.42},
+    {"w": "internet", "start": 0.42, "end": 0.95, "key": true},
+    {"w": "just", "start": 0.95, "end": 1.15},
+    {"w": "died.", "start": 1.15, "end": 1.55},
+    {"w": "Pip", "start": 1.75, "end": 2.05},
+    {"w": "has", "start": 2.05, "end": 2.20},
+    {"w": "24", "start": 2.20, "end": 2.55, "key": true},
+    {"w": "hours.", "start": 2.55, "end": 3.00}
+  ]
+}

@@ -118,23 +118,27 @@ def overlay_frame(img, beat, t_in_beat):
     delay = beat.get("type_delay", 0.0)
     if t_in_beat + 1e-6 < delay:
         return img
+    # One type scale for the whole episode: every beat uses the same two sizes.
+    # Long lines wrap to more lines instead of growing or shrinking, and the sub
+    # line is anchored under the type block so it can never drop onto a face.
+    TYPE_SIZE = int(round(88 * k))
+    SUB_SIZE = int(round(56 * k))
     typ = beat.get("type")
+    block_bottom = None
     if typ:
-        ty = int(beat.get("type_y", 560))
-        scrim(img, ty - int(220*W/1080), ty + int(240*W/1080), 165)
-        size = beat.get("type_size", 104)
-        f = font(size)
+        f = font(TYPE_SIZE)
         lines = wrap(d, typ, f, SAFE["right"] - SAFE["left"])
-        if len(lines) > 3:
-            f = font(int(size * 0.82))
-            lines = wrap(d, typ, f, SAFE["right"] - SAFE["left"])
-        cy = beat.get("type_y", 560)
-        draw_block(img, lines, f, cy)
+        ty = int(beat.get("type_y", 380))
+        lh = int(f.size * 1.06)
+        scrim(img, ty - int(180 * k), ty + int(40 * k) + lh * len(lines), 165)
+        y0, total = draw_block(img, lines, f, ty, align="center")
+        block_bottom = y0 + total
     sub = beat.get("sub")
     if sub:
-        f2 = font(beat.get("sub_size", 62), F_UI)
+        f2 = font(SUB_SIZE, F_UI)
         lines2 = wrap(d, sub, f2, SAFE["right"] - SAFE["left"])
-        draw_block(img, lines2, f2, beat.get("sub_y", 760), color=(255, 224, 130))
+        base = block_bottom if block_bottom is not None else int(beat.get("type_y", 380))
+        draw_block(img, lines2, f2, base + int(48 * k), color=(255, 224, 130), align="center")
     vignette(img)
     src = beat.get("src")
     if src:

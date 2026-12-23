@@ -1,0 +1,16 @@
+{
+  "_note": "Shot list for ep1. Replace ranges when the v3 9-shot blend lands; the pipeline reads this file and nothing else.",
+  "fps": 15,
+  "width": 720,
+  "height": 1280,
+  "shots": [
+    {"name": "S1", "from": 1, "to": 60},
+    {"name": "S2", "from": 61, "to": 180},
+    {"name": "S3", "from": 181, "to": 420},
+    {"name": "S4", "from": 421, "to": 720},
+    {"name": "S5", "from": 721, "to": 1020},
+    {"name": "S6", "from": 1021, "to": 1320},
+    {"name": "S7", "from": 1321, "to": 1560},
+    {"name": "S8", "from": 1561, "to": 1740}
+  ]
+}
