@@ -40,6 +40,18 @@ def main():
     if not rows:
         raise SystemExit("no preview frames")
 
+    # A camera-binding failure looks exactly like a good preview: every shot
+    # renders, every artifact uploads, and every frame is the same shot.
+    # Compare the first frame of each shot and say so loudly if they match.
+    import hashlib
+    def digest(path):
+        with open(path, "rb") as fh:
+            return hashlib.sha256(fh.read()).hexdigest()
+    firsts = {name: digest(files[0]) for name, files in rows}
+    if len(rows) > 1 and len(set(firsts.values())) == 1:
+        print("WARNING: all %d shots rendered an identical first frame - the "
+              "shot-to-camera binding is missing or wrong in the .blend" % len(rows))
+
     cols = max(len(f) for _, f in rows)
     cw = a.cell
     ch = int(cw * 16 / 9)
