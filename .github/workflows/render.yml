@@ -22,7 +22,7 @@ jobs:
     steps:
       - id: m
         run: |
-          echo 'matrix={"include":[{"shot":"S1","from":1,"to":60},{"shot":"S2","from":61,"to":180},{"shot":"S3","from":181,"to":420},{"shot":"S4","from":421,"to":720},{"shot":"S5","from":721,"to":1020},{"shot":"S6","from":1021,"to":1320},{"shot":"S7","from":1321,"to":1560},{"shot":"S8","from":1561,"to":1740}]}' >> "$GITHUB_OUTPUT"
+          echo 'matrix={"include":[{"chunk":"0001-0087","from":1,"to":87},{"chunk":"0088-0174","from":88,"to":174},{"chunk":"0175-0261","from":175,"to":261},{"chunk":"0262-0348","from":262,"to":348},{"chunk":"0349-0435","from":349,"to":435},{"chunk":"0436-0522","from":436,"to":522},{"chunk":"0523-0609","from":523,"to":609},{"chunk":"0610-0696","from":610,"to":696},{"chunk":"0697-0783","from":697,"to":783},{"chunk":"0784-0870","from":784,"to":870},{"chunk":"0871-0957","from":871,"to":957},{"chunk":"0958-1044","from":958,"to":1044},{"chunk":"1045-1131","from":1045,"to":1131},{"chunk":"1132-1218","from":1132,"to":1218},{"chunk":"1219-1305","from":1219,"to":1305},{"chunk":"1306-1392","from":1306,"to":1392},{"chunk":"1393-1479","from":1393,"to":1479},{"chunk":"1480-1566","from":1480,"to":1566},{"chunk":"1567-1653","from":1567,"to":1653},{"chunk":"1654-1740","from":1654,"to":1740}]}' >> "$GITHUB_OUTPUT"
 
   test-frame:
     if: inputs.mode == 'test'
@@ -69,7 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 20
       matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
@@ -91,5 +91,5 @@ jobs:
             --from ${{ matrix.from }} --to ${{ matrix.to }} --out out/matte --only PIP
       - uses: actions/upload-artifact@v4
         with:
-          name: frames-${{ matrix.shot }}
+          name: frames-${{ matrix.chunk }}
           path: out/
