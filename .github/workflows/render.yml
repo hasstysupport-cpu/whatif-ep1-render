@@ -13,6 +13,9 @@ on:
       shot:
         description: "shot name for test mode (S1..S8)"
         default: "S1"
+      only:
+        description: "optional: render just this frame range in full mode, e.g. 558-648"
+        default: ""
 
 jobs:
   setup:
@@ -22,7 +25,14 @@ jobs:
     steps:
       - id: m
         run: |
-          echo 'matrix={"include":[{"chunk":"0001-0006","from":1,"to":6},{"chunk":"0007-0098","from":7,"to":98},{"chunk":"0099-0190","from":99,"to":190},{"chunk":"0191-0282","from":191,"to":282},{"chunk":"0283-0374","from":283,"to":374},{"chunk":"0375-0466","from":375,"to":466},{"chunk":"0467-0557","from":467,"to":557},{"chunk":"0558-0648","from":558,"to":648},{"chunk":"0649-0739","from":649,"to":739},{"chunk":"0740-0830","from":740,"to":830},{"chunk":"0831-0921","from":831,"to":921},{"chunk":"0922-1012","from":922,"to":1012},{"chunk":"1013-1103","from":1013,"to":1103},{"chunk":"1104-1194","from":1104,"to":1194},{"chunk":"1195-1285","from":1195,"to":1285},{"chunk":"1286-1376","from":1286,"to":1376},{"chunk":"1377-1467","from":1377,"to":1467},{"chunk":"1468-1558","from":1468,"to":1558},{"chunk":"1559-1649","from":1559,"to":1649},{"chunk":"1650-1740","from":1650,"to":1740}]}' >> "$GITHUB_OUTPUT"
+          if [ -n "$ONLY" ]; then
+            a="${ONLY%-*}"; b="${ONLY#*-}"
+            printf 'matrix={"include":[{"chunk":"%04d-%04d","from":%d,"to":%d}]}\n' "$a" "$b" "$a" "$b" >> "$GITHUB_OUTPUT"
+          else
+            echo 'matrix={"include":[{"chunk":"0001-0006","from":1,"to":6},{"chunk":"0007-0098","from":7,"to":98},{"chunk":"0099-0190","from":99,"to":190},{"chunk":"0191-0282","from":191,"to":282},{"chunk":"0283-0374","from":283,"to":374},{"chunk":"0375-0466","from":375,"to":466},{"chunk":"0467-0557","from":467,"to":557},{"chunk":"0558-0648","from":558,"to":648},{"chunk":"0649-0739","from":649,"to":739},{"chunk":"0740-0830","from":740,"to":830},{"chunk":"0831-0921","from":831,"to":921},{"chunk":"0922-1012","from":922,"to":1012},{"chunk":"1013-1103","from":1013,"to":1103},{"chunk":"1104-1194","from":1104,"to":1194},{"chunk":"1195-1285","from":1195,"to":1285},{"chunk":"1286-1376","from":1286,"to":1376},{"chunk":"1377-1467","from":1377,"to":1467},{"chunk":"1468-1558","from":1468,"to":1558},{"chunk":"1559-1649","from":1559,"to":1649},{"chunk":"1650-1740","from":1650,"to":1740}]}' >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          ONLY: ${{ inputs.only }}
 
   test-frame:
     if: inputs.mode == 'test'
@@ -38,7 +48,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libglu1-mesa libxkbcommon0
-          curl -sSL -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
           tar -xJf /tmp/b.tar.xz -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/blender-4.2.9-linux-x64" >> "$GITHUB_PATH"
       - name: Render one frame and time it
@@ -77,7 +87,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libglu1-mesa libxkbcommon0
-          curl -sSL -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
           tar -xJf /tmp/b.tar.xz -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/blender-4.2.9-linux-x64" >> "$GITHUB_PATH"
       - name: Beauty frames
