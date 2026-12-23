@@ -22,15 +22,7 @@ jobs:
     steps:
       - id: m
         run: |
-          echo 'matrix={"include":[
-            {"shot":"S1","from":1,"to":60},
-            {"shot":"S2","from":61,"to":180},
-            {"shot":"S3","from":181,"to":420},
-            {"shot":"S4","from":421,"to":720},
-            {"shot":"S5","from":721,"to":1020},
-            {"shot":"S6","from":1021,"to":1320},
-            {"shot":"S7","from":1321,"to":1560},
-            {"shot":"S8","from":1561,"to":1740}]}' >> "$GITHUB_OUTPUT"
+          echo 'matrix={"include":[{"shot":"S1","from":1,"to":60},{"shot":"S2","from":61,"to":180},{"shot":"S3","from":181,"to":420},{"shot":"S4","from":421,"to":720},{"shot":"S5","from":721,"to":1020},{"shot":"S6","from":1021,"to":1320},{"shot":"S7","from":1321,"to":1560},{"shot":"S8","from":1561,"to":1740}]}' >> "$GITHUB_OUTPUT"
 
   test-frame:
     if: inputs.mode == 'test'
