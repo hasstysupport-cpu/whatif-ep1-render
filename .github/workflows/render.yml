@@ -116,12 +116,11 @@ jobs:
           else
             W=720; H=1280; PREVIEW=""
           fi
+          LAUNCH=()
           if [ "${{ inputs.engine }}" = "EEVEE" ]; then
-            LAUNCH="xvfb-run -a --server-args=-screen 0 1280x1024x24 env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe"
-          else
-            LAUNCH=""
+            LAUNCH=(xvfb-run -a --server-args="-screen 0 1280x1024x24" env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe)
           fi
-          $LAUNCH "$HOME/blender/blender" -b "${{ inputs.scene }}" \
+          "${LAUNCH[@]}" "$HOME/blender/blender" -b "${{ inputs.scene }}" \
             -P scripts/render_shot.py -- \
             --from "${{ matrix.from }}" --to "${{ matrix.to }}" \
             --out "shots/${{ matrix.shot }}" \
