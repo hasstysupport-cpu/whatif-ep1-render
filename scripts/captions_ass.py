@@ -31,7 +31,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--font", default="Archivo Black")
     ap.add_argument("--size", type=int, default=104)
-    ap.add_argument("--y", type=int, default=1380)
+    ap.add_argument("--y", type=int, default=1520, help="baseline of the word; keep clear of the character and the Shorts UI")
     ap.add_argument("--playres", default="1080x1920")
     a = ap.parse_args()
 
